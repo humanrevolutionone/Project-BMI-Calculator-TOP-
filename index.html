@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html lang="en-IN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BMI Calculator</title>
+    
+    <style>
+        
+        /* 1. Base Setup & Fonts */
+        :root {
+            --primary-color: #00796b; /* A calm teal */
+            --light-bg: #f4f8f7;
+            --dark-text: #333;
+            --light-text: #666;
+            --border-color: #dbebe8;
+            --white: #ffffff;
+            --shadow: 0 6px 12px rgba(0, 0, 0, 0.08);
+
+            /* Category Colors */
+            --normal-bg: #e8f5e9;
+            --normal-border: #4caf50;
+            --overweight-bg: #fff8e1;
+            --overweight-border: #ffc107;
+            --obese-bg: #ffebee;
+            --obese-border: #f44336;
+            --underweight-bg: #e0f7fa;
+            --underweight-border: #00bcd4;
+            --error-bg: #ffebee;
+            --error-border: #b71c1c;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            /* Use system fonts - no external dependencies */
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol";
+            background-color: var(--light-bg);
+            color: var(--dark-text);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        /* 2. Main Container */
+        .container {
+            width: 100%;
+            max-width: 500px;
+            background-color: var(--white);
+            border-radius: 16px;
+            box-shadow: var(--shadow);
+            padding: 24px 32px;
+            border-top: 5px solid var(--primary-color);
+        }
+
+        h1 {
+            text-align: center;
+            color: var(--primary-color);
+            margin-bottom: 8px;
+            font-size: 1.8rem;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: var(--light-text);
+            margin-bottom: 24px;
+            font-size: 0.95rem;
+        }
+
+        /* 3. Form Styling */
+        .form-group {
+            margin-bottom: 18px;
+        }
+
+        .form-group label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: #495057;
+        }
+
+        .form-group input[type="number"] {
+            width: 100%;
+            padding: 12px 14px;
+            border: 1px solid #ced4da;
+            border-radius: 8px;
+            font-size: 1rem;
+        }
+        
+
+        /* Unit Selection Styling */
+        .unit-switcher {
+            display: flex;
+            gap: 20px;
+            margin-bottom: 10px;
+        }
+
+        .unit-switcher label {
+            display: inline-flex;
+            align-items: center;
+            font-weight: 500;
+            cursor: pointer;
+        }
+
+        .unit-switcher input[type="radio"] {
+            margin-right: 8px;
+            accent-color: var(--primary-color);
+        }
+
+        /* Feet & Inches Layout */
+        #ft-input {
+            display: none; /* Hidden by default */
+            display: none;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+        }
+        
+        /* 4. Buttons */
+        button {
+            width: 100%;
+            padding: 14px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1.1rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        button[type="submit"] {
+            background-color: var(--primary-color);
+            color: var(--white);
+            margin-bottom: 12px;
+        }
+
+        button[type="submit"]:hover {
+            background-color: #00695c;
+            box-shadow: 0 4px 8px rgba(0, 121, 107, 0.2);
+        }
+
+        button[type="reset"] {
+            background-color: #f1f3f5;
+            color: #555;
+        }
+
+        button[type="reset"]:hover {
+            background-color: #e9ecef;
+        }
+
+        /* 5. Result Section */
+        #result {
+            margin-top: 24px;
+            padding: 20px;
+            border-radius: 8px;
+            border-width: 1px;
+            border-style: solid;
+            text-align: center;
+            transition: all 0.3s ease;
+        }
+
+        #result.hidden {
+            display: none;
+        }
+        
+        #result p {
+            margin: 0;
+            font-size: 1.1rem;
+        }
+
+        #bmi-value {
+            font-size: 2.8rem;
+            font-weight: 700;
+            display: block;
+            margin: 8px 0;
+        }
+
+        #bmi-category {
+            font-size: 1.3rem;
+            font-weight: 600;
+            display: block;
+        }
+        
+        #bmi-message {
+            font-size: 0.9rem;
+            color: var(--light-text);
+            margin-top: 12px;
+        }
+
+        /* Dynamic Result Colors */
+        .underweight { background-color: var(--underweight-bg); border-color: var(--underweight-border); }
+        .normal      { background-color: var(--normal-bg); border-color: var(--normal-border); }
+        .overweight  { background-color: var(--overweight-bg); border-color: var(--overweight-border); }
+        .obese       { background-color: var(--obese-bg); border-color: var(--obese-border); }
+        .error       { background-color: var(--error-bg); border-color: var(--error-border); }
+        
+        .error #bmi-value { color: #b71c1c; }
+        .error #bmi-category { color: #b71c1c; }
+
+        /* 6. Reference Table */
+        .reference {
+            margin-top: 24px;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            overflow: hidden;
+        }
+        
+        .reference h3 {
+            text-align: center;
+            padding: 12px;
+            background-color: #f9fbfb;
+            color: var(--primary-color);
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .reference table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .reference th, .reference td {
+            padding: 10px 14px;
+            text-align: left;
+            border-bottom: 1px solid var(--border-color);
+        }
+        
+        .reference tbody tr:last-child td {
+            border-bottom: none;
+        }
+
+        .reference th {
+            background-color: #fdfdfd;
+            font-size: 0.9rem;
+            color: var(--light-text);
+        }
+        
+        .reference td:first-child {
+            font-weight: 500;
+        }
+        
+    </style>
+</head>
+<body>
+
+    <!-- Main Calculator Card -->
+    <main class="container">
+        <h1>BMI Calculator</h1>
+        <p class="subtitle">Using Indian Health Standards</p>
+
+        <!-- Input Form -->
+        <form id="bmi-form">
+
+            <!-- Height Input Section -->
+            <div class="form-group">
+                <label>Height Unit</label>
+                <div class="unit-switcher">
+                    <label for="cm">
+                        <input type="radio" id="cm" name="height-unit" value="cm" checked>
+                        Centimeters
+                    </label>
+                    <label for="ft">
+                        <input type="radio" id="ft" name="height-unit" value="ft">
+                        Feet & Inches
+                    </label>
+                </div>
+            </div>
+
+            <!-- CM Input (Visible by default) -->
+            <div id="cm-input" class="form-group">
+                <label for="height-cm">Height (cm)</label>
+                <input type="number" id="height-cm" min="50" max="250" placeholder="e.g., 188">
+            </div>
+
+            <!-- Ft/In Input (Hidden by default) -->
+            <div id="ft-input" class="form-group">
+                <div>
+                    <label for="height-ft">Feet</label>
+                    <input type="number" id="height-ft" min="1" max="8" placeholder="e.g., 5">
+                </div>
+                <div>
+                    <label for="height-in">Inches</label>
+                    <input type="number" id="height-in" min="0" max="11" placeholder="e.g., 8">
+                </div>
+            </div>
+
+            <!-- Weight Input Section -->
+            <div class="form-group">
+                <label for="weight">Weight (kg)</label>
+                <input type="number" id="weight" min="10" max="300" placeholder="e.g., 66">
+            </div>
+
+            <!-- Action Buttons -->
+            <button type="submit">Calculate BMI</button>
+            <button type="reset" id="reset-btn">Reset</button>
+
+        </form>
+
+        <!-- Result Display Area -->
+        <div id="result" class="hidden">
+            <p>Your BMI is:</p>
+            <span id="bmi-value">21.5</span>
+            <span id="bmi-category">Normal (Healthy)</span>
+            <p id="bmi-message">Consult a healthcare professional for personalized advice.</p>
+        </div>
+        
+        <!-- Reference Table -->
+        <div class="reference">
+            <h3>BMI Categories</h3>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Category</th>
+                        <th>BMI Range</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>Underweight</td>
+                        <td>&lt; 18.5</td>
+                    </tr>
+                    <tr>
+                        <td>Normal (Healthy)</td>
+                        <td>18.5 – 22.9</td>
+                    </tr>
+                    <tr>
+                        <td>Overweight (Increased Risk)</td>
+                        <td>23.0 – 27.4</td>
+                    </tr>
+                    <tr>
+                        <td>Obese (High Risk)</td>
+                        <td>≥ 27.5</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+    </main>
+
+    
+    <script>
+
+        // Get all necessary DOM elements
+        document.addEventListener('DOMContentLoaded', () => { 
+            const form = document.getElementById('bmi-form');
+            const unitCm = document.getElementById('cm');
+            const unitFt = document.getElementById('ft');
+            const cmInputDiv = document.getElementById('cm-input');
+            const ftInputDiv = document.getElementById('ft-input');
+            const heightCmInput = document.getElementById('height-cm');
+            const heightFtInput = document.getElementById('height-ft');
+            const heightInInput = document.getElementById('height-in');
+            const weightInput = document.getElementById('weight');
+            const resultDiv = document.getElementById('result');
+            const bmiValue = document.getElementById('bmi-value');
+            const bmiCategory = document.getElementById('bmi-category');
+            const bmiMessage = document.getElementById('bmi-message');
+            const resetBtn = document.getElementById('reset-btn');
+
+            // --- Event Listeners ---
+
+            // 1. Toggle height input fields
+            unitCm.addEventListener('change', () => {
+                cmInputDiv.style.display = 'block';
+                ftInputDiv.style.display = 'none';
+            });
+
+            unitFt.addEventListener('change', () => {
+                cmInputDiv.style.display = 'none';
+                ftInputDiv.style.display = 'grid'; // Use 'grid' as defined in CSS
+            });
+
+            // 2. Handle form submission
+            form.addEventListener('submit', (e) => {
+                e.preventDefault(); // Prevent form from reloading page
+                calculateBMI();
+            });
+
+            // 3. Handle reset button
+            resetBtn.addEventListener('click', () => {
+                // Reset form fields
+                form.reset();
+                
+                // Hide result
+                resultDiv.classList.add('hidden');
+                
+                // Reset dynamic classes
+                resultDiv.classList.remove('underweight', 'normal', 'overweight', 'obese', 'error');
+                
+                // Reset unit toggle to default (cm)
+                unitCm.checked = true;
+                cmInputDiv.style.display = 'block';
+                ftInputDiv.style.display = 'none';
+            });
+
+            // --- Main Calculation Function ---
+            function calculateBMI() {
+                let heightInMeters = 0;
+                const weight = parseFloat(weightInput.value);
+
+                // A. Get height in meters
+                if (unitCm.checked) {
+                    const heightCm = parseFloat(heightCmInput.value);
+                    if (isNaN(heightCm) || heightCm <= 0) {
+                        showError('Please enter a valid height in centimeters.');
+                        return;
+                    }
+                    heightInMeters = heightCm / 100;
+                } else {
+                    const heightFt = parseFloat(heightFtInput.value);
+                    const heightIn = parseFloat(heightInInput.value) || 0; // Default to 0 if inches is empty
+                    
+                    if (isNaN(heightFt) || heightFt <= 0) {
+                        showError('Please enter a valid height in feet.');
+                        return;
+                    }
+                    
+                    const totalInches = (heightFt * 12) + heightIn;
+                    heightInMeters = totalInches * 0.0254;
+                }
+
+                // B. Check weight
+                if (isNaN(weight) || weight <= 0) {
+                    showError('Please enter a valid weight in kilograms.');
+                    return;
+                }
+
+                // C. Calculate BMI
+                const bmi = weight / (heightInMeters * heightInMeters);
+                
+                // D. Determine category based on Indian standards
+                let category = '';
+                let cssClass = '';
+                let message = 'Consult a healthcare professional for personalized advice.'; // Default message
+
+                if (bmi < 18.5) {
+                    category = 'Underweight';
+                    cssClass = 'underweight';
+                    message = 'You may be underweight. Consider consulting a nutritionist.';
+                } else if (bmi >= 18.5 && bmi <= 22.9) {
+                    category = 'Normal (Healthy)';
+                    cssClass = 'normal';
+                    message = 'You are in the healthy weight range. Keep up the good work!';
+                } else if (bmi >= 23.0 && bmi <= 27.4) {
+                    category = 'Overweight (Increased Risk)';
+                    cssClass = 'overweight';
+                    message = 'You are in the overweight range. A balanced diet and regular exercise are recommended.';
+                } else if (bmi >= 27.5) {
+                    category = 'Obese (High Risk)';
+                    cssClass = 'obese';
+                    message = 'You are in the obese range, which indicates a high health risk. Please consult a doctor.';
+                }
+                
+                // E. Display the result
+                showResult(bmi.toFixed(1), category, message, cssClass);
+            }
+
+            // --- Helper Functions ---
+
+            function showResult(bmi, category, message, cssClass) {
+                // Remove all previous category classes
+                resultDiv.classList.remove('hidden', 'underweight', 'normal', 'overweight', 'obese', 'error');
+                
+                // Add the new class
+                resultDiv.classList.add(cssClass);
+                
+                // Set text content
+                bmiValue.textContent = bmi;
+                bmiCategory.textContent = category;
+                bmiMessage.textContent = message;
+            }
+
+            function showError(message) {
+                // Remove all previous category classes
+                resultDiv.classList.remove('hidden', 'underweight', 'normal', 'overweight', 'obese');
+
+                // Add error class
+                resultDiv.classList.add('error');
+
+                // Set error text
+                bmiValue.textContent = 'Error';
+                bmiCategory.textContent = message;
+                bmiMessage.textContent = 'Please check your inputs and try again.';
+            }
+        });
+
+    </script>
+
+</body>
+</html>
